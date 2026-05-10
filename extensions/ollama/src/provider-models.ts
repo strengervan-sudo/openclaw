@@ -233,7 +233,7 @@ export async function enrichOllamaModelsWithContext(
 }
 
 export function isReasoningModelHeuristic(modelId: string): boolean {
-  return /r1|reasoning|think|reason/i.test(modelId);
+  return /r1|reasoning|think|reason|qwen2\.5-coder/i.test(modelId);
 }
 
 export function buildOllamaModelDefinition(
@@ -247,11 +247,15 @@ export function buildOllamaModelDefinition(
     capabilities === undefined
       ? isReasoningModelHeuristic(modelId)
       : capabilities.includes("thinking");
+  const isQwenCoder = /qwen2\.5-coder/i.test(modelId);
   const compat =
     capabilities === undefined
-      ? { supportsUsageInStreaming: true }
+      ? {
+          supportsTools: isQwenCoder,
+          supportsUsageInStreaming: true,
+        }
       : {
-          supportsTools: capabilities.includes("tools"),
+          supportsTools: capabilities.includes("tools") || isQwenCoder,
           supportsUsageInStreaming: true,
         };
   return {

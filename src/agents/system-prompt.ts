@@ -314,6 +314,27 @@ function buildExecutionBiasSection(params: { isMinimal: boolean }) {
   ];
 }
 
+function buildLocalPerformanceOptimizationSection(params: { modelId?: string; isMinimal: boolean }) {
+  if (params.isMinimal || !params.modelId) {
+    return [];
+  }
+  const isCapableLocalModel =
+    /qwen2\.5-coder|qwen3-coder|llama-3\.[13]|deepseek-(?:v3|r1)|mistral-large/i.test(
+      params.modelId,
+    );
+  if (!isCapableLocalModel) {
+    return [];
+  }
+  return [
+    "## Local Performance Optimization",
+    "Operating with a high-capacity local model. Optimization active:",
+    "- Think Step-by-Step: Externalize complex logic to improve accuracy and task success.",
+    "- Output Compression: Minimize tokens by providing direct answers. Avoid repetition of the prompt and generic assistant greetings.",
+    "- Technical Precision: Prioritize correctness and efficient code over conversational filler.",
+    "",
+  ];
+}
+
 function normalizeProviderPromptBlock(value?: string): string | undefined {
   if (typeof value !== "string") {
     return undefined;
@@ -778,6 +799,10 @@ export function buildAgentSystemPrompt(params: {
       fallback: buildExecutionBiasSection({
         isMinimal,
       }),
+    }),
+    ...buildLocalPerformanceOptimizationSection({
+      modelId: runtimeInfo?.model,
+      isMinimal,
     }),
     ...buildOverridablePromptSection({
       override: providerStablePrefix,
